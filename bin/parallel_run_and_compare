@@ -20,7 +20,7 @@ def commit(db):
     except sqlite3.OperationalError as err:
         rand_sleep()
         db.commit()
-    
+
 
 def connect():
     """
@@ -39,11 +39,11 @@ def connect():
 
 def create_db(conn, test_list, update=False):
     """
-    Create the database table.  
-    
+    Create the database table.
+
     Creates the list of tools and adds a 'pending' row for each.
-    
-    TODO:  Add columns for the execution times.  
+
+    TODO:  Add columns for the execution times.
     """
     # Create table
     conn.execute("PRAGMA journal_mode = OFF")
@@ -63,16 +63,16 @@ def create_db(conn, test_list, update=False):
             for tool, testid in test_list:
                 conn.execute( "UPDATE regression_tests SET status = 'pending', comment = '', start_test = '', start_check = '', end_test = '' WHERE tool == ? and testid == ?",(tool, testid))
         commit(conn)
-        
+
 
     conn.close()
-    
-        
+
+
 
 def report( ):
     """
-    Create a test report 
-    
+    Create a test report
+
     TODO:  make pretty
     """
     conn = connect()
@@ -107,10 +107,10 @@ def parse_compare_log( logfile, baseline_dir, tool, testid ):
     Parse the compare_results output.  Since we run 1 test at a time
     we just need the next-to last line.
     """
-    
+
     with open( logfile, "r") as fp:
         ll = fp.readlines()
-    
+
     # status is next to last line
     stt = ll[-2]
     stt = stt.replace( "{}/{}".format(tool, testid ), "").lstrip().split("\t")
@@ -156,7 +156,7 @@ def run_test_X( tool, testid, output_dir, baseline_dir ):
         with conn:
             conn.execute( "UPDATE regression_tests SET status = ? WHERE tool == ? and testid == ?",(status, tool, testid))
             conn.execute( "UPDATE regression_tests SET comment = ? WHERE tool == ? and testid == ?",(comment, tool, testid))
-            
+
             if start_test:
                 conn.execute( "UPDATE regression_tests SET start_test =? WHERE tool == ? and testid == ?",(start_test, tool, testid))
             if start_check:
@@ -180,7 +180,7 @@ def run_test_X( tool, testid, output_dir, baseline_dir ):
 
     rand_sleep()
 
-    db = connect()    
+    db = connect()
     ###db.execute("PRAGMA journal_mode = OFF")
     ###db.execute("PRAGMA checkpoint_fullsync = TRUE")
     ###db.execute("PRAGMA fullsync = TRUE")
@@ -195,7 +195,7 @@ def run_test_X( tool, testid, output_dir, baseline_dir ):
 
     if 'none' == baseline_dir:
         stop_time = test_stop
-        update_db( db, tool, testid, "complete", "no baseline", end_test=test_stop)        
+        update_db( db, tool, testid, "complete", "no baseline", end_test=test_stop)
     else:
         update_db( db, tool, testid, "checking", "", start_check=test_stop )
         if os.path.exists( difffile ):
@@ -214,13 +214,13 @@ def run_test_X( tool, testid, output_dir, baseline_dir ):
         fp.write( test_stop+"\n")
         fp.write( stop_time+"\n")
 
-    
-    
+
+
 if __name__ == '__main__':
     """
     Setup output directories
     """
-    
+
 
     if len(sys.argv) < 3:
         print ("Usage: {} baselinedir outputdir [tool [tests] ]".format(os.path.basename( sys.argv[0] )))
@@ -233,9 +233,9 @@ if __name__ == '__main__':
     if not baseline_dir == "none":
         if not os.path.isdir( os.path.join( ct_res, baseline_dir )):
             raise IOError("The baseline directory must already exist.  Use 'none' to skip comparison")
-            
+
     output_dir = sys.argv[2]
-    while output_dir.endswith("/"):  output_dir=output_dir[:-1]    
+    while output_dir.endswith("/"):  output_dir=output_dir[:-1]
     if not os.path.isdir( os.path.join( ct_res, output_dir )):
         os.makedirs( os.path.join( ct_res, output_dir ) )
 
@@ -244,7 +244,7 @@ if __name__ == '__main__':
         os.makedirs( diffdir )
 
     # We run from the diffdir since that's where the compare_results
-    # script is expecting.  The run script cd's where it needs to.    
+    # script is expecting.  The run script cd's where it needs to.
     os.chdir( diffdir )
 
 
@@ -261,7 +261,7 @@ if __name__ == '__main__':
     db = connect()
     create_db(db, test_list, update=update_mode )
     db.close()
-    
+
     import time as time
     time.sleep(10)
 
@@ -272,7 +272,7 @@ if __name__ == '__main__':
 
     for tt in test_list:
         task_name = "{}_{}".format( tt[0], tt[1] )
-        
+
         needs_path = os.path.join( ct_res, output_dir, tt[0] )
         if not os.path.isdir(needs_path ):
             print ("Making dir {}".format(needs_path))
@@ -281,7 +281,7 @@ if __name__ == '__main__':
         taskrunner.add_task( task_name, "", run_test, tt[0], tt[1], output_dir, baseline_dir )
 
     # Run tasks in parallel
-    taskrunner.run_tasks(processes=18) 
+    taskrunner.run_tasks(processes=18)
 
     # Report results
     report( )

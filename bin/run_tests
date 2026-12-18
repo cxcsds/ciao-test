@@ -1,4 +1,4 @@
-#!/usr/bin/env ksh 
+#!/usr/bin/env ksh
 
 #
 # Run tests and create a result set
@@ -14,6 +14,7 @@
 #
 
 TERM=linux
+export LC_COLLATE=C
 
 # Disallow uninitialized variables
 set -o nounset
@@ -104,7 +105,7 @@ else
   fi
 fi
 
-# Create read-only lock file 
+# Create read-only lock file
 ###cd $resultdir
 ###date > ${ct.run}
 ###chmod -w ${ct.run}
@@ -185,7 +186,7 @@ do
 
   # Nick's cludgy way of filtering junk out
   # of the LOG file:
-  
+
   grep -a -v HISTNUM ${ct.log} > erase
   mv erase LOG
   sed -e 's/(CIAO.*):/(CIAO):/' LOG | \
@@ -194,14 +195,14 @@ do
    sed "s,${CALDB},CALDB,g" | \
    sed "s,INSTALL/CALDB,CALDB,g" | \
    sed "s,${CIAOTEST_INPUT},CT_INPUT,g" | \
-   sed "s,${CIAOTEST_RESULTS},CT_RESULTS,g" > erase 
-  mv erase ${ct.log}  
-  
+   sed "s,${CIAOTEST_RESULTS},CT_RESULTS,g" > erase
+  mv erase ${ct.log}
+
 
       # Main test ran successfully, so run auxilary file
       if [[ -e $auxfile ]]; then
         ( . $auxfile ) >> ${ct.log} 2>&1
- 
+
   grep -a -v HISTNUM ${ct.log} > erase
   mv erase LOG
   sed -e 's/(CIAO.*):/(CIAO):/' LOG | \
@@ -209,7 +210,7 @@ do
    sed "s,${ASCDS_INSTALL},INSTALL,g" | \
    sed "s,${CALDB},CALDB,g" | \
    sed "s,${CIAOTEST_INPUT},CT_INPUT,g" | \
-   sed "s,${CIAOTEST_RESULTS},CT_RESULTS,g" > erase 
+   sed "s,${CIAOTEST_RESULTS},CT_RESULTS,g" > erase
   mv erase ${ct.log}
 
      fi
@@ -227,10 +228,10 @@ do
    sed "s,${ASCDS_INSTALL},INSTALL,g" | \
    sed "s,${CALDB},CALDB,g" | \
    sed "s,${CIAOTEST_INPUT},CT_INPUT,g" | \
-   sed "s,${CIAOTEST_RESULTS},CT_RESULTS,g" > erase 
+   sed "s,${CIAOTEST_RESULTS},CT_RESULTS,g" > erase
   mv erase ${ct.log}
-#  mv ${ct.log} ${resultset}.log ## this erases the LOG file upon 
-				 ## non-zero exit status, which we don't 
+#  mv ${ct.log} ${resultset}.log ## this erases the LOG file upon
+				 ## non-zero exit status, which we don't
 				 ## want it to do
   echo "tool returns non-zero exit status" >> ${ct.log}
 
@@ -241,8 +242,8 @@ do
 
     echo "Time test completed: " `date` >> INFO
 
-  done 
-done 2>&1 |tee ${resultset}.log #prints pass/fail of each test displayed 
+  done
+done 2>&1 |tee ${resultset}.log #prints pass/fail of each test displayed
                                 #on screen to file
 
 

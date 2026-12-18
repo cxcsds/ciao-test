@@ -10,10 +10,10 @@
 # The following declarations will differ for each
 # local installation
 #
-set ROOT=/proj/sds/Regression
+set ROOT=/data/sdsreg
 
 # Installation directory for CIAOTEST software
-setenv CIAOTEST_INSTALL ${ROOT}/ciaotest
+setenv CIAOTEST_INSTALL ${ROOT}/new_ciaotest
 
 # Directory containing test files
 setenv CIAOTEST_TESTS ${ROOT}/current_regtest/tests
