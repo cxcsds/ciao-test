@@ -10,10 +10,10 @@
 # The following declarations will differ for each
 # local installation
 #
-ROOT=/proj/sds/Regression
+ROOT=/data/sdsreg
 
 # Installation directory for CIAOTEST software
-export CIAOTEST_INSTALL=${ROOT}/ciaotest
+export CIAOTEST_INSTALL=${ROOT}/new_ciaotest
 
 # Directory containing test files
 export CIAOTEST_TESTS=${ROOT}/current_regtest/tests
